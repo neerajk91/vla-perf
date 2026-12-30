@@ -147,20 +147,23 @@ system_configs: Dict[str, Dict[str, Any]] = {
         'Memory_size': 32, 'Memory_BW': 204.8, 'ICN': 0, 'real_values': True
     },
     # Jetson AGX Orin 64GB: 2048-core Ampere GPU + 64 Tensor Cores
+    # Dense GPU-only Tensor Core TFLOPS (excluding 2x DLA engines which do not run transformers):
+    # NVIDIA's headline 275 TOPS = 170 GPU INT8 sparse (85 dense) + 105 DLA INT8 sparse.
     'Jetson_AGX_Orin_64GB': {
-        'Flops': {'fp32': 17, 'fp16': 67, 'int8': 138, 'int4': 275},
+        'Flops': {'fp32': 10.6, 'bf16': 42.5, 'fp16': 42.5, 'int8': 85, 'int4': 170},
         'Memory_size': 64, 'Memory_BW': 204.8, 'ICN': 0, 'real_values': True
     },
-    # Jetson AGX Thor: 2560-core Blackwell GPU + 96 Tensor Cores
+    # Jetson AGX Thor T5000: 2560-core Blackwell GPU + 96 Tensor Cores
+    # Dense Tensor Core TFLOPS (NVIDIA's headline 2070 FP4 TFLOPS is 2:4 sparse; dense FP4 = 1034, FP8 = 517, FP16/BF16 = 258.5).
     'Jetson_AGX_Thor': {
-        'Flops': {'fp32': 100, 'fp16': 400, 'fp8': 800, 'int8': 800, 'fp4': 2000, 'int4': 2000},
-        'Memory_size': 128, 'Memory_BW': 270, 'ICN': 0, 'real_values': True
+        'Flops': {'fp32': 64.7, 'bf16': 258.5, 'fp16': 258.5, 'fp8': 517, 'int8': 517, 'fp4': 1034, 'int4': 1034},
+        'Memory_size': 128, 'Memory_BW': 273, 'ICN': 0, 'real_values': True
     },
 
     # ==================== PC GPU Family ====================
-    # NVIDIA RTX 4090 - Ada Lovelace architecture
+    # NVIDIA RTX 4090 - Ada Lovelace architecture (dense with FP32 accumulation)
     'RTX_4090': {
-        'Flops': {'fp32': 82.6, 'bf16': 165, 'fp16': 165, 'int8': 330, 'int4': 660},
+        'Flops': {'fp32': 82.6, 'bf16': 165, 'fp16': 165, 'fp8': 330, 'int8': 330, 'int4': 660},
         'Memory_size': 24, 'Memory_BW': 1008, 'ICN': 0, 'real_values': True
     },
     # NVIDIA RTX 5090 - Blackwell architecture (GB202)

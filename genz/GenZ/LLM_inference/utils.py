@@ -118,8 +118,11 @@ def get_inference_system(system_name='A100_40GB', bits='bf16', ceff=1, meff=1,
             C2C_LL = system_name.get('ICN_LL',1)
     elif isinstance(system_name, System):
         system_name.bits = bits
-        system_name.compute_efficiency = ceff
-        system_name.memory_efficiency = meff
+        # Preserve caller-supplied efficiencies on a System instance when ceff/meff are at defaults (1).
+        if ceff != 1:
+            system_name.compute_efficiency = ceff
+        if meff != 1:
+            system_name.memory_efficiency = meff
         system_name.collective_strategy = collective_strategy
         system_name.parallelism_heirarchy = parallelism_heirarchy
         system_name.network_config = network_config 

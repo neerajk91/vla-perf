@@ -156,13 +156,11 @@ def mha_flash_attention_parallel_decode(model_config:ModelConfig, parallelism_co
     layers += attend_pre
     
     # Optional: Self-attention between parallel tokens (for diffusion models)
-    # Skip self-attention if there's only 1 token (no other tokens to attend to)
+    # Skip self-attention if there's only 1 token (no other tokens to attend to).
+    # Note: Joint-attention DiT models (e.g. Pi0 / Pi0.5 / Pi0.6) reuse the single
+    # QKV projection computed above for both context and self-attention; do NOT
+    # emit a duplicate QKV GEMM here.
     if self_attention and output_gen_tokens_parallel > 1:
-        # Second QKV projection for self-attention (on intermediate hidden states after context attention)
-        # [Batch, output_gen_tokens_parallel, D] -> [Batch, output_gen_tokens_parallel, QKV]
-        query_self = [["QKV Self", (per_node_H*Dq + 2*per_node_Hkv*Dq), output_gen_tokens_parallel//sp, D, 1, 1, ResidencyInfo.AC_onchip, OpType.GEMM]]
-        layers += query_self
-        
         # Self-attention: [Batch, output_gen_tokens_parallel, Dq, H] x [Batch, output_gen_tokens_parallel, Dq, Hkv]
         # -> [Batch, output_gen_tokens_parallel, output_gen_tokens_parallel, H]
         logit_self = [["Logit Self", per_node_H, output_gen_tokens_parallel//sp, output_gen_tokens_parallel//sp, Dq, per_node_Hkv, ResidencyInfo.AC_onchip, OpType.Logit]]
